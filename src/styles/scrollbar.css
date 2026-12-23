@@ -1,0 +1,63 @@
+:where(*) {
+  --_conecta-scrollbar-thumb: var(--conecta-scrollbar-thumb);
+  --_conecta-scrollbar-track: var(--conecta-scrollbar-track);
+  scrollbar-width: thin;
+  scrollbar-color: var(--_conecta-scrollbar-thumb) var(--_conecta-scrollbar-track);
+}
+
+:where(html[data-conecta-scrollbar-auto-hide], html[data-conecta-scrollbar-auto-hide] *) {
+  --_conecta-scrollbar-thumb: transparent;
+  --_conecta-scrollbar-track: transparent;
+}
+
+:where(
+  html[data-conecta-scrollbar-visible],
+  html[data-conecta-scrollbar-visible] > body,
+  html[data-conecta-scrollbar-auto-hide] [data-conecta-scrollbar-visible]
+) {
+  --_conecta-scrollbar-thumb: var(--conecta-scrollbar-thumb);
+  --_conecta-scrollbar-track: var(--conecta-scrollbar-track);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  :where(*) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  ::-webkit-scrollbar {
+    width: var(--conecta-scrollbar-size);
+    height: var(--conecta-scrollbar-size);
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--_conecta-scrollbar-thumb);
+    background-clip: padding-box;
+    border: var(--caos-border-general-md) solid transparent;
+    border-radius: var(--conecta-scrollbar-radius);
+  }
+  ::-webkit-scrollbar-track {
+    background-color: var(--_conecta-scrollbar-track);
+    border-radius: var(--conecta-scrollbar-radius);
+  }
+  ::-webkit-scrollbar-corner {
+    background-color: var(--_conecta-scrollbar-track);
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(*) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  ::-webkit-scrollbar,
+  ::-webkit-scrollbar-thumb,
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner,
+  ::-webkit-scrollbar-button {
+    all: revert;
+  }
+}

@@ -1,0 +1,113 @@
+@let listo = catalogo.listo() && !catalogo.cargando();
+@let actual = contexto();
+@if (catalogo.error()) {
+  <app-estado-contenido
+    #estado
+    [estado]="estados.Error"
+    [tituloPrincipal]="true"
+    titulo="No pudimos cargar las aplicaciones"
+    descripcion="El menú no está disponible en este momento. Intenta nuevamente."
+    etiquetaAccion="Reintentar"
+    (accionSolicitada)="reintentar()"
+  />
+} @else if (listo && gobiernos().length === 0) {
+  <app-estado-contenido #estado [estado]="estados.SinAccesos" [tituloPrincipal]="true" />
+} @else if (listo && catalogoId() && !actual) {
+  <app-estado-contenido
+    #estado
+    [estado]="estados.SinResultados"
+    [tituloPrincipal]="true"
+    titulo="Este espacio no está disponible"
+    descripcion="Puedes consultar los gobiernos habilitados desde el Inicio del portal."
+    etiquetaAccion="Volver al inicio"
+    (accionSolicitada)="irAInicio()"
+  />
+} @else if (listo) {
+  <div class="inicio">
+    <header class="cabecera">
+      @if (actual || todas()) {
+        <div class="titulo">
+          <a class="volver conecta-retorno" [routerLink]="actual?.padre?.ruta ?? '/'">
+            <svg [lucideIcon]="iconos['arrow-left']" aria-hidden="true" />
+            <span>{{
+              actual?.padre ? 'Volver a ' + actual.padre.etiqueta : 'Volver al inicio'
+            }}</span>
+          </a>
+          <h1 tabindex="-1">{{ actual?.etiqueta ?? 'Todas las aplicaciones' }}</h1>
+        </div>
+      }
+      <div class="busqueda" role="search" [class.con-texto]="consulta()">
+        <svg [lucideIcon]="iconos['no-results']" aria-hidden="true" />
+        <label for="buscar-aplicacion">{{
+          actual ? 'Buscar en este catálogo' : 'Buscar aplicación'
+        }}</label>
+        <input
+          #buscador
+          id="buscar-aplicacion"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          aria-keyshortcuts="Control+k Meta+k"
+          [value]="consulta()"
+          (input)="consulta.set(buscador.value)"
+          (keydown.escape)="limpiarBusqueda()"
+          (keydown.enter)="abrirResultado($event)"
+        />
+        @if (consulta()) {
+          <button type="button" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+            <svg [lucideIcon]="iconos.close" aria-hidden="true" />
+          </button>
+        }
+      </div>
+    </header>
+    @if (resultados(); as lista) {
+      @if (lista.length) {
+        <p class="resultados" role="status">
+          {{ lista.length }} {{ lista.length === 1 ? 'resultado' : 'resultados' }}
+        </p>
+        <div class="rejilla">
+          @for (app of lista; track app.id) {
+            <app-tarjeta-inicio [entrada]="app" [mostrarUbicacion]="true" />
+          }
+        </div>
+      } @else {
+        <app-estado-contenido
+          class="sin-resultados"
+          [estado]="estados.SinResultados"
+          titulo="No encontramos esa aplicación"
+          descripcion="Prueba con otra palabra o revisa el nombre."
+          etiquetaAccion="Limpiar búsqueda"
+          (accionSolicitada)="limpiarBusqueda()"
+        />
+      }
+    } @else if (actual) {
+      @if (actual.descripcion) {
+        <p class="detalle">{{ actual.descripcion }}</p>
+      }
+      <div class="rejilla">
+        @for (entrada of actual.hijos; track entrada.id) {
+          <app-tarjeta-inicio [entrada]="entrada" />
+        }
+      </div>
+    } @else if (todas()) {
+      @for (gobierno of gobiernos(); track gobierno.id) {
+        <section class="grupo">
+          <h2>
+            {{ gobierno.etiqueta }}
+            <span
+              >{{ gobierno.aplicaciones.length }}
+              {{ gobierno.aplicaciones.length === 1 ? 'aplicación' : 'aplicaciones' }}</span
+            >
+          </h2>
+          <div class="rejilla">
+            @for (app of gobierno.aplicaciones; track app.id) {
+              <app-tarjeta-inicio [entrada]="app" [agrupada]="true" />
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <app-bienvenida-inicio [gobiernos]="gobiernos()" [total]="aplicaciones().length" />
+    }
+  </div>
+}

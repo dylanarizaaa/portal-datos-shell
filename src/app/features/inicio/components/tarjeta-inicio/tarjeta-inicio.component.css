@@ -1,0 +1,155 @@
+:host,
+.tarjeta {
+  display: grid;
+  min-inline-size: 0;
+  border-radius: var(--inicio-radio);
+}
+.tarjeta {
+  position: relative;
+  color: var(--conecta-text-primary);
+  text-decoration: none;
+}
+.cuerpo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: 6.5rem;
+  padding: 1.125rem 3rem 1.125rem 1.25rem;
+  border-radius: inherit;
+  min-inline-size: 0;
+  background: var(--conecta-border-subtle);
+  transition: background-color var(--conecta-motion-fast);
+  mask-image: linear-gradient(#000 0 0), url('../../../../shared/assets/esquina-acceso.svg');
+  mask-size:
+    100% 100%,
+    4.125rem 4.125rem;
+  mask-position:
+    0 0,
+    right top;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+}
+/* El interior sigue el recorte de la tarjeta y deja visible el borde en la curva. */
+.cuerpo::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: calc(var(--inicio-radio) - 1px);
+  background: var(--conecta-surface-floating);
+  mask: inherit;
+}
+.emblema,
+.esquina {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.emblema {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: var(--conecta-accent-text);
+  background: var(--caos-background-icon-default-on-canva);
+}
+.emblema svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.55;
+}
+.info {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+h2,
+h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.22;
+  font-weight: var(--conecta-font-weight-semibold);
+  letter-spacing: -0.024em;
+}
+p {
+  color: var(--conecta-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin: 0.3125rem 0 0;
+}
+.esquina {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  background: var(--conecta-surface-floating);
+  box-shadow: inset 0 0 0 1px var(--conecta-border-subtle);
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  transition:
+    background-color var(--conecta-motion-fast),
+    color var(--conecta-motion-fast);
+}
+.esquina svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  stroke-width: 1.65;
+}
+.tarjeta:is(:hover, :focus-visible) .cuerpo {
+  background: var(--caos-border-field-default);
+}
+.tarjeta:is(:hover, :focus-visible) .esquina {
+  color: var(--caos-text-button-primary-default);
+  background: var(--caos-background-button-primary-default);
+}
+:host(.vertical) .cuerpo,
+.tarjeta:not(.card-gobierno) .cuerpo {
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 1.375rem;
+  min-block-size: 9.5rem;
+  justify-content: space-between;
+}
+@container inicio (max-width:48rem) {
+  .card-gobierno .cuerpo {
+    min-block-size: 7.25rem;
+    gap: 0.75rem;
+    padding-inline: 1.25rem 3rem;
+  }
+}
+@container inicio (max-width:37rem) {
+  :host .card-gobierno .cuerpo {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1.125rem 2.625rem 1.125rem 1.0625rem;
+    min-block-size: 5.5rem;
+  }
+  .cuerpo {
+    mask-size:
+      100% 100%,
+      3.875rem 3.875rem;
+  }
+  .esquina {
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+  }
+  .esquina svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  h2,
+  h3 {
+    font-size: 1.05rem;
+  }
+  .card-gobierno p {
+    font-size: 0.85rem;
+  }
+  .tarjeta:not(.card-gobierno) .cuerpo {
+    min-block-size: 8.5rem;
+    padding: 1.25rem;
+  }
+  .tarjeta:not(.card-gobierno) :is(h2, h3) {
+    font-size: 1rem;
+  }
+}

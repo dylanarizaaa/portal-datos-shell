@@ -1,0 +1,15 @@
+<button
+  id="campana-notificaciones"
+  class="campana"
+  type="button"
+  [disabled]="deshabilitada()"
+  [attr.aria-label]="etiqueta()"
+  [attr.aria-expanded]="abierta()"
+  aria-controls="panel-notificaciones"
+  (click)="abrirSolicitado.emit()"
+>
+  <svg [lucideIcon]="iconos.bell" aria-hidden="true" />
+  @if (contador() > 0) {
+    <span class="contador" aria-hidden="true">{{ contadorVisible() }}</span>
+  }
+</button>

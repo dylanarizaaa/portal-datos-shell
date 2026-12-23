@@ -1,0 +1,67 @@
+<div
+  class="estructura"
+  [class.estructura--colapsada]="sidebarColapsado()"
+  [class.estructura--menu-abierto]="menuMovilAbierto()"
+  [attr.inert]="modales.activo() ? '' : null"
+>
+  <app-sidebar
+    class="zona-sidebar"
+    [opciones]="opcionesMenu()"
+    [rutaActual]="rutaActual()"
+    [tema]="tema.tema()"
+    [colapsado]="sidebarColapsado()"
+    [movilAbierto]="menuMovilAbierto()"
+    [interaccionSuspendida]="!!modales.activo() || carga.activa()"
+    (colapsoSolicitado)="alternarSidebar()"
+    (cerrarMovilSolicitado)="cerrarMenuMovil()"
+    (temaSolicitado)="tema.alternar()"
+    (navegacionSolicitada)="cerrarSuperficiesNavegacion()"
+  />
+  @if (menuMovilAbierto()) {
+    <button
+      type="button"
+      class="fondo-menu"
+      aria-label="Cerrar menú de aplicaciones"
+      tabindex="-1"
+      (click)="cerrarMenuMovil()"
+    ></button>
+  }
+  <app-barra-superior
+    class="zona-superior"
+    [attr.inert]="menuMovilAbierto() ? '' : null"
+    [perfil]="perfil()"
+    [errorCierreSesion]="errorCierreSesion()"
+    [contador]="notificaciones.contador()"
+    [bandejaAbierta]="mostrarBandeja()"
+    [menuMovilAbierto]="menuMovilAbierto()"
+    [interaccionSuspendida]="!!modales.activo() || carga.activa()"
+    (abrirNotificacionesSolicitado)="alternarNotificaciones()"
+    (cerrarNotificacionesSolicitado)="notificaciones.cerrar()"
+    (cerrarSesionSolicitado)="cerrarSesion()"
+    (alternarMenuSolicitado)="alternarMenuMovil()"
+  >
+    <app-bandeja-notificaciones
+      [abierta]="mostrarBandeja()"
+      [sinLeer]="notificaciones.contador()"
+      [notificaciones]="notificaciones.registros()"
+      (cerrarSolicitado)="notificaciones.cerrar()"
+      (seleccionarNotificacion)="seleccionarNotificacion($event)"
+    />
+  </app-barra-superior>
+  <main
+    #contenidoPrincipal
+    class="contenido"
+    tabindex="-1"
+    [attr.inert]="menuMovilAbierto() ? '' : null"
+  >
+    <router-outlet />
+  </main>
+</div>
+
+@for (modal of modalesVisibles(); track modal.id) {
+  <app-modal
+    [identificador]="modal.id"
+    [solicitud]="modal.solicitud"
+    (resultado)="modales.resolver(modal.id, $event)"
+  />
+}

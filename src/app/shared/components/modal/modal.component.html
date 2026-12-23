@@ -1,0 +1,52 @@
+@if (solicitud(); as actual) {
+  <div
+    class="fondo"
+    (pointerdown)="$event.target === $event.currentTarget ? $event.preventDefault() : null"
+  >
+    <section
+      class="dialogo"
+      [class.dialogo--exito]="actual.tipo === tipos.Exito"
+      [class.dialogo--error]="actual.tipo === tipos.Error"
+      [class.dialogo--confirmacion]="actual.tipo === tipos.Confirmacion"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      [attr.aria-labelledby]="tituloId"
+      [attr.aria-describedby]="textoId"
+      [appFocoDialogo]="identificador() ?? actual"
+      (escapeSolicitado)="cerrar()"
+    >
+      <div class="superficie" aria-hidden="true"></div>
+      <button class="cerrar" type="button" aria-label="Cerrar diálogo" (click)="cerrar()">
+        <svg [lucideIcon]="iconos.close" aria-hidden="true" />
+      </button>
+      <div class="cabecera">
+        <svg class="estado" [lucideIcon]="iconoTipo()" aria-hidden="true" />
+      </div>
+      <div class="contenido">
+        <h2 [id]="tituloId">{{ actual.titulo }}</h2>
+        <p [id]="textoId">{{ actual.texto }}</p>
+        <div class="acciones">
+          @if (actual.tipo === tipos.Confirmacion) {
+            <button
+              class="secundario conecta-accion conecta-accion--contorno"
+              type="button"
+              data-foco-inicial
+              (click)="cerrar()"
+            >
+              {{ etiquetas.cancelar }}
+            </button>
+          }
+          <button
+            class="principal conecta-accion conecta-accion--primaria"
+            type="button"
+            [attr.data-foco-inicial]="actual.tipo !== tipos.Confirmacion ? '' : null"
+            (click)="aceptar()"
+          >
+            {{ etiquetaPrincipal() }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

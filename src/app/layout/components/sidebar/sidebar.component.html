@@ -1,0 +1,243 @@
+<aside
+  id="navegacion-principal"
+  class="sidebar"
+  [class.compacto]="compacto()"
+  aria-label="Navegación del portal"
+>
+  @if (movilAbierto()) {
+    <button
+      #cierreMovil
+      class="control cerrar-menu"
+      type="button"
+      aria-label="Cerrar menú de aplicaciones"
+      (click)="cerrarMovilSolicitado.emit()"
+    >
+      <svg class="icono" [lucideIcon]="iconos.close" aria-hidden="true" />
+    </button>
+  }
+  <a
+    class="marca"
+    routerLink="/"
+    aria-label="Inter Rapidísimo, ir al inicio"
+    (click)="irAInicio($event)"
+  >
+    <img class="marca-completa" src="/brand/logo-inter-rapidisimo.svg" alt="Inter Rapidísimo" />
+    <img class="marca-simbolo" src="/brand/simbolo-inter-rapidisimo.svg" alt="Inter Rapidísimo" />
+  </a>
+  @if (!compacto()) {
+    <button
+      type="button"
+      class="control control-colapso"
+      aria-label="Contraer menú"
+      title="Contraer menú"
+      (click)="colapsoSolicitado.emit()"
+    >
+      <svg class="icono" [lucideIcon]="iconos['panel-left-close']" aria-hidden="true" />
+    </button>
+  }
+  <nav class="navegacion" aria-label="Aplicaciones">
+    <a
+      class="opcion inicio"
+      routerLink="/"
+      [class.opcion--activa]="inicioActivo()"
+      [attr.aria-current]="inicioActivo() ? 'page' : null"
+      title="Inicio"
+      (click)="irAInicio($event)"
+    >
+      <svg class="icono" [lucideIcon]="iconos.home" aria-hidden="true" />
+      <span class="etiqueta">Inicio</span>
+    </a>
+    @if (opciones().length > 0 && compacto()) {
+      <div
+        class="contexto-colapsado"
+        (pointerenter)="anticiparPanel($event)"
+        (pointerleave)="salirDelPanel($event)"
+        (focusout)="salirDelPanel($event)"
+      >
+        <button
+          class="opcion grupo disparador-panel"
+          [class.opcion--activa]="contextoActivo()"
+          type="button"
+          [attr.aria-expanded]="!!panel()"
+          aria-controls="panel-navegacion"
+          [attr.aria-label]="contexto()?.etiqueta ?? 'Aplicaciones'"
+          [title]="contexto()?.etiqueta ?? 'Aplicaciones'"
+          (click)="entrarPanel($event)"
+          (keydown.arrowright)="entrarPanel($event)"
+        >
+          <svg
+            class="icono"
+            [lucideIcon]="contexto() ? icono(contexto()?.icono) : iconos.network"
+            aria-hidden="true"
+          />
+          <span class="etiqueta">{{ contexto()?.etiqueta ?? 'Aplicaciones' }}</span>
+        </button>
+      </div>
+    } @else if (opciones().length > 0) {
+      <div class="rama-contenido">
+        <ng-container [ngTemplateOutlet]="rama" [ngTemplateOutletContext]="{ prefijo: 'menu-' }" />
+      </div>
+    }
+  </nav>
+  <div class="controles">
+    @if (compacto()) {
+      <button
+        type="button"
+        class="control"
+        aria-label="Expandir menú"
+        title="Expandir menú"
+        (click)="colapsoSolicitado.emit()"
+      >
+        <svg class="icono" [lucideIcon]="iconos['panel-left-open']" aria-hidden="true" />
+      </button>
+    }
+    <button
+      type="button"
+      class="control"
+      [attr.aria-label]="oscuro() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      [title]="oscuro() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      (click)="temaSolicitado.emit()"
+    >
+      <svg class="icono" [lucideIcon]="oscuro() ? iconos.sun : iconos.moon" aria-hidden="true" />
+    </button>
+  </div>
+</aside>
+
+@if (panel(); as abierto) {
+  <section
+    #panelLateral
+    id="panel-navegacion"
+    class="panel-sidebar"
+    [style.--origen-panel]="abierto.izquierda + 'px'"
+    [style.top.px]="abierto.superior"
+    role="region"
+    aria-label="Navegación de aplicaciones"
+    (pointerleave)="salirDelPanel($event)"
+    (focusout)="salirDelPanel($event)"
+  >
+    <div class="panel-contenido">
+      <ng-container [ngTemplateOutlet]="rama" [ngTemplateOutletContext]="{ prefijo: 'panel-' }" />
+    </div>
+  </section>
+}
+
+<ng-template #rama let-prefijo="prefijo">
+  @if (contexto(); as actual) {
+    <button
+      class="volver-nivel conecta-retorno"
+      type="button"
+      [attr.data-clave]="actual.clave"
+      (click)="volverNivel()"
+    >
+      <svg class="icono" [lucideIcon]="retorno().icono" aria-hidden="true" />
+      <span class="etiqueta">{{ retorno().etiqueta }}</span>
+    </button>
+  }
+  <div
+    class="opciones"
+    [class.gobiernos]="!contexto()"
+    (keydown)="tecladoLista($event)"
+    [id]="prefijo + 'opciones'"
+    role="group"
+    [attr.aria-label]="
+      contexto() ? 'Opciones de ' + contexto()?.etiqueta : 'Opciones del menú principal'
+    "
+  >
+    <ul class="lista">
+      <ng-container
+        [ngTemplateOutlet]="items"
+        [ngTemplateOutletContext]="{ $implicit: contexto()?.hijos ?? opciones(), prefijo }"
+      />
+    </ul>
+  </div>
+</ng-template>
+
+<ng-template #items let-entradas let-prefijo="prefijo" let-hijo="hijo">
+  @for (opcion of entradas; track opcion.clave) {
+    @let contextual = opcion.clave === padreContextual();
+    @let grupoInterno = !!contexto()?.mfId && !opcion.ruta;
+    @let expandido =
+      contextual ? contextoExpandido() : grupoInterno && gruposExpandidos().has(opcion.clave);
+    @let idLista = prefijo + (contextual ? 'subitems' : opcion.clave);
+    <li [class.con-contexto]="contextual">
+      @if (opcion.ruta) {
+        @let activo = enlaceActivo(opcion);
+        <a
+          class="opcion"
+          [routerLink]="destino(opcion)"
+          [attr.data-clave]="opcion.clave"
+          [class.opcion--activa]="activo"
+          [attr.aria-current]="activo ? 'page' : null"
+          [title]="opcion.etiqueta"
+          (click)="seleccionarOpcion($event, opcion)"
+        >
+          @if (!hijo || opcion.icono) {
+            <svg class="icono" [lucideIcon]="icono(opcion.icono)" aria-hidden="true" />
+          }
+          <span class="etiqueta">{{ opcion.etiqueta }}</span>
+          @if (contextual) {
+            <span class="indicador-rama" aria-hidden="true"></span>
+          }
+        </a>
+        @if (contextual) {
+          <button
+            type="button"
+            class="opcion desplegar"
+            [attr.aria-label]="(expandido ? 'Contraer ' : 'Expandir ') + opcion.etiqueta"
+            [attr.aria-controls]="idLista"
+            [attr.aria-expanded]="expandido"
+            (click)="alternarGrupo(opcion.clave, true)"
+          >
+            <svg
+              class="flecha"
+              [lucideIcon]="iconos[expandido ? 'chevron-down' : 'chevron-right']"
+              aria-hidden="true"
+            />
+          </button>
+        }
+      } @else if (opcion.hijos?.length) {
+        @let activa = gruposActivos().has(opcion.clave);
+        <button
+          class="opcion grupo"
+          [class.opcion--activa]="activa && !grupoInterno"
+          [class.opcion--padre]="activa && grupoInterno"
+          type="button"
+          [attr.data-clave]="opcion.clave"
+          [attr.aria-expanded]="grupoInterno ? expandido : null"
+          [attr.aria-controls]="grupoInterno ? (expandido ? idLista : null) : prefijo + 'opciones'"
+          [attr.aria-current]="
+            !menuMfAceptado() && opcion.clave === claveSeleccionada() ? 'location' : null
+          "
+          [title]="opcion.etiqueta"
+          (click)="abrirRama(opcion)"
+        >
+          @if (!hijo || opcion.icono) {
+            <svg class="icono" [lucideIcon]="icono(opcion.icono)" aria-hidden="true" />
+          }
+          <span class="etiqueta">{{ opcion.etiqueta }}</span>
+          @if (activa && ramaSeleccionada().length > 1) {
+            <span class="indicador-rama" aria-hidden="true"></span>
+          }
+          <svg
+            class="flecha"
+            [lucideIcon]="iconos[expandido ? 'chevron-down' : 'chevron-right']"
+            aria-hidden="true"
+          />
+        </button>
+      }
+      @if (contextual || expandido) {
+        <ul
+          class="lista subitems"
+          [id]="idLista"
+          [attr.aria-label]="opcion.etiqueta"
+          [hidden]="!expandido"
+        >
+          <ng-container
+            [ngTemplateOutlet]="items"
+            [ngTemplateOutletContext]="{ $implicit: opcion.hijos, prefijo, hijo: true }"
+          />
+        </ul>
+      }
+    </li>
+  }
+</ng-template>

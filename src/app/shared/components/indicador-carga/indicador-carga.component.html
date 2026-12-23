@@ -1,0 +1,15 @@
+@if (visible()) {
+  <div class="fondo" (pointerdown)="$event.preventDefault()">
+    <section
+      class="dialogo"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mensaje-carga-global"
+      tabindex="-1"
+      [appFocoDialogo]="visible()"
+    >
+      <svg class="rueda" [lucideIcon]="iconos.loading" aria-hidden="true" />
+      <p id="mensaje-carga-global">Cargando información</p>
+    </section>
+  </div>
+}

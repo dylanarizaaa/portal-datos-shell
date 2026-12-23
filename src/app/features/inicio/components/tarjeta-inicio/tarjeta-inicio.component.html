@@ -1,0 +1,22 @@
+@let enlace = destino();
+<a
+  class="tarjeta"
+  [class.card-gobierno]="portada()"
+  [routerLink]="enlace.ruta"
+  [attr.aria-label]="enlace.etiqueta"
+>
+  <div class="cuerpo">
+    <span class="emblema"><svg [lucideIcon]="icono()" aria-hidden="true" /></span>
+    <div class="info">
+      @if (agrupada()) {
+        <h3>{{ entrada().etiqueta }}</h3>
+      } @else {
+        <h2>{{ entrada().etiqueta }}</h2>
+      }
+      @if (enlace.detalle) {
+        <p>{{ enlace.detalle }}</p>
+      }
+    </div>
+  </div>
+  <span class="esquina"><svg [lucideIcon]="enlace.icono" aria-hidden="true" /></span>
+</a>

@@ -1,0 +1,32 @@
+@let cantidadAccesos = gobiernos().length;
+<div class="portada" [class.breve]="cantidadAccesos <= 2">
+  <section class="bienvenida">
+    <div class="circuito" aria-hidden="true">
+      <img [src]="mapa()" alt="" />
+    </div>
+    <div class="texto-bienvenida">
+      <h1 tabindex="-1"><span>Bienvenidos al</span> Portal de Datos</h1>
+      <p>Explora las aplicaciones disponibles para tu cuenta.</p>
+      <a class="conecta-accion conecta-accion--primaria" [routerLink]="rutaAplicaciones">
+        Ver {{ total() }} {{ total() === 1 ? 'aplicación' : 'aplicaciones' }}
+        <svg [lucideIcon]="iconos['arrow-right']" aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+  <div class="gobiernos">
+    @for (entrada of principales(); track entrada.ruta) {
+      <app-tarjeta-inicio
+        [entrada]="entrada"
+        [portada]="true"
+        [class.vertical]="cantidadAccesos === 3 || cantidadAccesos === 2"
+      />
+    }
+  </div>
+</div>
+@if (adicionales().length) {
+  <div class="otros">
+    @for (entrada of adicionales(); track entrada.ruta) {
+      <app-tarjeta-inicio [entrada]="entrada" [portada]="true" />
+    }
+  </div>
+}

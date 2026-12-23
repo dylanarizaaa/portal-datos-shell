@@ -1,0 +1,62 @@
+:root,
+[data-caos-theme],
+[data-caos-viewport] {
+  --conecta-surface-canvas: var(--caos-background-container-surface);
+  --conecta-surface-card: var(--caos-background-container-default-on-card);
+  --conecta-surface-sidebar: var(--caos-background-container-default-on-canva);
+  --conecta-surface-floating: var(--caos-background-container-default-on-canva);
+  --conecta-surface-menu-selected: var(--caos-background-container-select-on-card);
+  --conecta-surface-menu-hover: var(--caos-background-button-tertiary-hover);
+  --conecta-text-primary: var(--caos-text-neutral-heading);
+  --conecta-text-secondary: var(--caos-text-neutral-body);
+  --conecta-text-muted: var(--caos-text-neutral-gray);
+  --conecta-border-default: var(--caos-border-general-default-on-card);
+  --conecta-border-subtle: var(--caos-border-general-default-on-canva);
+  --conecta-brand-filter: brightness(0);
+  --conecta-backdrop: var(--caos-background-effect-backdrop);
+  --conecta-accent: var(--caos-background-acent-tertiary);
+  --conecta-accent-soft: var(--caos-background-acent-secondary-opacity);
+  --conecta-accent-text: var(--caos-text-acent-firts);
+  --conecta-focus-ring: var(--caos-border-field-active);
+  --conecta-radius-panel: var(--caos-radius-general-xl);
+  --conecta-radius-control: var(--caos-radius-general-lg);
+  --conecta-shadow-overlay: 0 var(--caos-space-general-lg) var(--caos-space-general-4xl)
+    var(--caos-effect-shadow-on-canva-md);
+  --conecta-font-family: 'Prospero', sans-serif;
+  --conecta-button-secondary-hover-text: var(--caos-text-neutral-white-unicolor);
+  --conecta-button-secondary-active-text: var(--caos-text-button-secondary-high-default);
+  --conecta-font-weight-regular: 400;
+  --conecta-font-weight-semibold: 600;
+  --conecta-motion-fast: 160ms;
+  --conecta-motion-normal: 220ms;
+  --conecta-spinner-duration: 900ms;
+  --conecta-scrollbar-thumb: var(--caos-background-general-gray-fifth-unicolor);
+  --conecta-scrollbar-track: var(--caos-background-general-gray-seventh);
+  --conecta-scrollbar-size: var(--caos-space-general-lg);
+  --conecta-scrollbar-radius: var(--caos-radius-general-full);
+  --conecta-z-sidebar: 20;
+  --conecta-z-topbar: 30;
+  --conecta-z-popover: 40;
+  --conecta-page-gutter: clamp(1.5rem, 3vw, 3rem);
+  --conecta-popover-width: 20rem;
+  --conecta-topbar-height: 3.25rem;
+  --conecta-topbar-control-size: 2rem;
+  --conecta-z-drawer: 60;
+  --conecta-z-modal: 80;
+  --conecta-z-loading: 90;
+}
+
+[data-caos-theme='dark'] {
+  --conecta-brand-filter: none;
+  --conecta-button-secondary-hover-text: var(--caos-text-neutral-black-unicolor);
+  --conecta-button-secondary-active-text: var(--caos-text-neutral-black-unicolor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-caos-theme],
+  [data-caos-viewport] {
+    --conecta-motion-fast: 0ms;
+    --conecta-motion-normal: 0ms;
+  }
+}

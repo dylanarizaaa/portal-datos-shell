@@ -1,0 +1,244 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "conecta-portal-datos-shell": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "css",
+          "type": "component",
+          "addTypeToClassName": true
+        },
+        "@schematics/angular:directive": {
+          "type": "directive",
+          "addTypeToClassName": true
+        },
+        "@schematics/angular:service": {
+          "type": "service",
+          "addTypeToClassName": true
+        },
+        "@schematics/angular:guard": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:interceptor": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:module": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:pipe": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:resolver": {
+          "typeSeparator": "."
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "conecta-portal-datos-shell:esbuild:production"
+            },
+            "development": {
+              "target": "conecta-portal-datos-shell:esbuild:development",
+              "dev": true
+            },
+            "qa": {
+              "target": "conecta-portal-datos-shell:esbuild:qa"
+            },
+            "devops": {
+              "target": "conecta-portal-datos-shell:esbuild:devops"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "tsConfig": "tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          },
+          "configurations": {
+            "development": {
+              "target": "conecta-portal-datos-shell:serve-original:development"
+            },
+            "mf-local": {
+              "target": "conecta-portal-datos-shell:serve-original:mf-local"
+            },
+            "qa": {
+              "target": "conecta-portal-datos-shell:serve-original:qa"
+            },
+            "production": {
+              "target": "conecta-portal-datos-shell:serve-original:production"
+            },
+            "devops": {
+              "target": "conecta-portal-datos-shell:serve-original:devops"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "aot": true,
+            "karmaConfig": "karma.conf.cjs",
+            "browsers": "ChromeHeadlessDesktop",
+            "sourceMap": { "scripts": false, "styles": true },
+            "polyfills": ["es-module-shims"],
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "styles": [
+              "src/styles/tokens/caos.tokens.css",
+              "src/styles/tipografia.css",
+              "src/styles/tokens/conecta.tokens.css",
+              "src/styles.css",
+              "src/styles/acciones.css",
+              "src/styles/estado-contenido.css",
+              "src/styles/scrollbar.css"
+            ],
+            "fileReplacements": [
+              {
+                "replace": "src/environments/environment.ts",
+                "with": "src/environments/environment.development.ts"
+              }
+            ]
+          }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "css",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles/tokens/caos.tokens.css",
+              "src/styles/tipografia.css",
+              "src/styles/tokens/conecta.tokens.css",
+              "src/styles.css",
+              "src/styles/acciones.css",
+              "src/styles/estado-contenido.css",
+              "src/styles/scrollbar.css"
+            ],
+            "polyfills": ["es-module-shims"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ]
+            },
+            "development": {
+              "optimization": true,
+              "extractLicenses": false,
+              "sourceMap": {
+                "scripts": false,
+                "styles": true
+              },
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
+            },
+            "mf-local": {
+              "outputPath": "dist/mf-local",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/config/conexion-portal.providers.ts",
+                  "with": "src/app/core/mock/conexion-portal-local.providers.ts"
+                }
+              ]
+            },
+            "qa": {
+              "optimization": true,
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.qa.ts"
+                }
+              ]
+            },
+            "devops": {
+              "optimization": true,
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/ConfigDevOps/environment.ts"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "conecta-portal-datos-shell:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "conecta-portal-datos-shell:esbuild:development"
+            },
+            "mf-local": {
+              "buildTarget": "conecta-portal-datos-shell:esbuild:development,mf-local"
+            },
+            "qa": {
+              "buildTarget": "conecta-portal-datos-shell:esbuild:qa"
+            },
+            "devops": {
+              "buildTarget": "conecta-portal-datos-shell:esbuild:devops"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4210,
+            "host": "127.0.0.1",
+            "prebundle": false
+          }
+        }
+      }
+    }
+  }
+}

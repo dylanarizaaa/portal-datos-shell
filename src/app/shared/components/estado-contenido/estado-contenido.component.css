@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  min-inline-size: 0;
+}
+
+h1 {
+  font-size: var(--caos-typography-heading-size-lg);
+  line-height: var(--caos-typography-heading-line-height-lg);
+  text-wrap: balance;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h1 + .conecta-estado__descripcion {
+  font-size: var(--caos-typography-body-size-md);
+  line-height: var(--caos-typography-body-line-height-large-md);
+  text-wrap: balance;
+}
+
+.acciones {
+  display: grid;
+  justify-items: center;
+  gap: var(--caos-space-general-lg);
+  min-inline-size: 0;
+}

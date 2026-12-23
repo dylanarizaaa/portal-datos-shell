@@ -1,0 +1,86 @@
+<header class="barra">
+  <div class="navegacion-movil">
+    <button
+      #botonMenu
+      type="button"
+      class="control"
+      aria-label="Abrir menú de aplicaciones"
+      aria-controls="navegacion-principal"
+      [attr.aria-expanded]="menuMovilAbierto()"
+      (click)="alternarMenuSolicitado.emit()"
+    >
+      <svg [lucideIcon]="iconos.menu" aria-hidden="true" />
+    </button>
+    <img class="marca-movil" src="/brand/simbolo-inter-rapidisimo.svg" alt="Inter Rapidísimo" />
+  </div>
+
+  <div #acciones class="acciones" role="group" aria-label="Notificaciones y cuenta">
+    <app-campana-notificaciones
+      [contador]="contador()"
+      [abierta]="bandejaAbierta()"
+      (abrirSolicitado)="abrirNotificaciones()"
+    />
+    <ng-content select="app-bandeja-notificaciones" />
+    <span class="divisor" aria-hidden="true"></span>
+    <button
+      #botonPerfil
+      type="button"
+      class="boton-perfil"
+      [attr.aria-label]="perfilAbierto() ? 'Cerrar menú de perfil' : 'Abrir menú de perfil'"
+      aria-controls="informacion-perfil"
+      [attr.aria-expanded]="perfilAbierto()"
+      (click)="alternarPerfil()"
+    >
+      @if (iniciales()) {
+        <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+      } @else {
+        <span class="avatar avatar--sin-sesion" aria-hidden="true">
+          <svg [lucideIcon]="iconos.profile" aria-hidden="true" />
+        </span>
+      }
+      <span class="nombre-corto">{{ primerNombre() }}</span>
+      <svg class="flecha" [lucideIcon]="iconos['chevron-down']" aria-hidden="true" />
+    </button>
+    @if (perfilAbierto()) {
+      <section
+        id="informacion-perfil"
+        class="informacion-perfil"
+        aria-label="Información de perfil"
+      >
+        <span class="avatar avatar-perfil" aria-hidden="true">
+          @if (iniciales()) {
+            {{ iniciales() }}
+          } @else {
+            <svg [lucideIcon]="iconos.profile" />
+          }
+        </span>
+        <div class="datos-perfil">
+          @let usuario = perfil();
+          <h2 class="nombre-perfil">{{ usuario?.nombre?.trim() || 'Tu cuenta' }}</h2>
+          @if (usuario?.nombre || usuario?.correo) {
+            @let correo = usuario?.correo?.trim() || 'Correo no disponible';
+            @let inicioDominio = correo.indexOf('@') + 1;
+            <p class="detalle-perfil">
+              {{ correo.slice(0, inicioDominio) }}<wbr />{{ correo.slice(inicioDominio) }}
+            </p>
+          } @else if (!errorCierreSesion()) {
+            <p class="detalle-perfil">Los datos de tu perfil no están disponibles.</p>
+          }
+        </div>
+        @if (errorCierreSesion(); as error) {
+          <app-estado-contenido
+            [estado]="estados.Error"
+            [compacto]="true"
+            [mostrarTitulo]="false"
+            titulo="No pudimos cerrar tu sesión"
+            [descripcion]="error"
+          />
+        }
+        <button class="cerrar-sesion conecta-accion" type="button" (click)="cerrarSesion()">
+          <svg [lucideIcon]="iconos['log-out']" aria-hidden="true" />
+          Cerrar sesión
+        </button>
+      </section>
+    }
+  </div>
+</header>

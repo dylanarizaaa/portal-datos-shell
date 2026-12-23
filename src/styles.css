@@ -1,0 +1,50 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-block-size: 100%;
+}
+
+body {
+  font-family: var(--conecta-font-family);
+  font-size: var(--caos-typography-body-size-md);
+  line-height: var(--caos-typography-body-line-height-large-md);
+  font-weight: var(--conecta-font-weight-regular);
+  font-synthesis: none;
+  color: var(--conecta-text-primary);
+  background-color: var(--conecta-surface-canvas);
+}
+
+body:has([aria-modal='true'], .estructura--menu-abierto) {
+  overflow: hidden;
+}
+
+.mf-montaje {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: var(--caos-border-general-lg) solid var(--conecta-focus-ring);
+  outline-offset: var(--caos-space-general-md);
+}

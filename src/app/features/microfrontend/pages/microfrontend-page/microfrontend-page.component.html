@@ -1,0 +1,40 @@
+<section class="pantalla-mf" aria-label="Espacio de la aplicación">
+  @if (catalogo.error()) {
+    <div class="estado-mf">
+      <app-estado-contenido
+        [estado]="estadosContenido.Error"
+        titulo="No pudimos cargar las aplicaciones"
+        descripcion="El menú no está disponible en este momento. Intenta nuevamente."
+        etiquetaAccion="Reintentar"
+        (accionSolicitada)="reintentar()"
+      />
+    </div>
+  } @else if (catalogo.listo() && orquestador.estado() === estados.NoDisponible) {
+    <div class="estado-mf">
+      <app-estado-contenido
+        [estado]="estadosContenido.Error"
+        titulo="Aplicación no disponible"
+        descripcion="Esta aplicación no existe en el portal o no está habilitada en este momento."
+        etiquetaAccion="Volver al inicio"
+        (accionSolicitada)="volverAlInicio()"
+      />
+    </div>
+  } @else if (catalogo.listo() && orquestador.estado() === estados.Error) {
+    <div class="estado-mf">
+      <app-estado-contenido
+        [estado]="estadosContenido.Error"
+        [titulo]="tituloError()"
+        descripcion="Ocurrió un problema al preparar este espacio. Puedes intentar nuevamente."
+        etiquetaAccion="Reintentar"
+        (accionSolicitada)="reintentar()"
+      />
+    </div>
+  }
+  <div
+    #anfitrion
+    class="anfitrion"
+    [class.anfitrion--preparando]="!anfitrionVisible()"
+    [attr.aria-hidden]="!anfitrionVisible()"
+    [attr.aria-busy]="catalogo.cargando() || orquestador.estado() === estados.Cargando"
+  ></div>
+</section>

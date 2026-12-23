@@ -1,0 +1,117 @@
+{
+  "_comment": "Definición declarativa del CI/CD del Shell. Aplicar con: python3 pipelines/release/provision.py --apply. Los VALORES de los grupos de variables se ajustan en Library (no se versionan aquí; provision.py nunca pisa valores existentes); este archivo solo fija sus claves y los valores por defecto no sensibles. Ambientes con enabled=false conservan etapa y grupos pero no reciben disparos automáticos.",
+  "organization": "https://dev.azure.com/interrapidisimo",
+  "project": {
+    "id": "3c40f800-2f19-4428-9187-4597136ee403",
+    "name": "IA - Conecta"
+  },
+  "repository": "Angular_Conecta_Portal_Datos_Shell",
+  "ciFolder": "\\Conecta\\Portal\\Datos\\Shell\\CI",
+  "releaseFolder": "\\Conecta\\Portal\\Datos\\Shell",
+  "ciDefaultBranch": "refs/heads/Desarrollo",
+  "approver": {
+    "id": "a7ffaa5b-d650-630d-82b9-002e421d3982"
+  },
+  "agent": {
+    "queueId": 16079,
+    "vmImage": "ubuntu-24.04",
+    "timeoutInMinutes": 90
+  },
+  "approvalTimeoutInMinutes": 4320,
+  "taskGroup": "Portal Datos Shell - Desplegar",
+  "component": {
+    "name": "Angular_Conecta_Portal_Datos_Shell",
+    "yamlFilename": "azure-pipelines.yml"
+  },
+  "environments": [
+    {
+      "name": "Desarrollo",
+      "branch": "Desarrollo",
+      "queue": "latest",
+      "retention": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3
+      },
+      "enabled": false
+    },
+    {
+      "name": "QA",
+      "branch": "QA",
+      "queue": "sequence",
+      "retention": {
+        "daysToKeep": 60,
+        "releasesToKeep": 5
+      },
+      "enabled": false
+    },
+    {
+      "name": "Produccion",
+      "branch": "Produccion",
+      "queue": "sequence",
+      "retention": {
+        "daysToKeep": 180,
+        "releasesToKeep": 10
+      },
+      "enabled": false
+    }
+  ],
+  "variableGroups": {
+    "ci": {
+      "name": "Portal Datos Shell - CI",
+      "description": "Direcciones del manifiesto de Login y de la API del BFF por ambiente. Las variables shell_url_api_configuracion_* conservan su nombre y deben apuntar al BFF. El build rechaza valores vacíos o macros sin resolver.",
+      "keys": [
+        "shell_url_login_mf_desarrollo",
+        "shell_url_login_mf_qa",
+        "shell_url_login_mf_produccion",
+        "shell_url_api_configuracion_desarrollo",
+        "shell_url_api_configuracion_qa",
+        "shell_url_api_configuracion_produccion"
+      ]
+    },
+    "app": {
+      "nameFormat": "Portal Datos Shell - {env}",
+      "description": "Valores de aplicación/infraestructura (tfvars del stack shell) del Shell en {env}. shell_csp_plantilla debe contener 'sha256-__SCRIPT_HASH__'; shell_allowed_ipv4_cidrs y shell_alarm_emails son listas JSON.",
+      "keys": ["shell_csp_plantilla", "shell_allowed_ipv4_cidrs", "shell_alarm_emails"]
+    },
+    "devops": {
+      "nameFormat": "Portal Datos Shell - {env} DevOps",
+      "description": "Parámetros de despliegue (rama, conexión AWS, cuenta, bucket, distribución, estado) del Shell en {env}.",
+      "keys": [
+        "shell_habilitado",
+        "shell_rama",
+        "shell_aws_conexion",
+        "shell_aws_region",
+        "shell_cuenta_aws",
+        "shell_rol_deploy",
+        "shell_plataforma_perfil",
+        "shell_bucket_web",
+        "shell_distribution_id",
+        "shell_tfstate_bucket",
+        "shell_tfstate_key",
+        "shell_tf_ref"
+      ],
+      "defaults": {
+        "shell_habilitado": "false",
+        "shell_rama": "refs/heads/{env}",
+        "shell_aws_region": "us-east-1",
+        "shell_tf_ref": "$(Release.Artifacts.Terraform_Datos_Shell.SourceVersion)"
+      }
+    }
+  },
+  "notifications": [
+    {
+      "description": "Shell: despliegue completado (cualquier resultado)",
+      "eventType": "ms.vss-release.deployment-completed-event",
+      "field": "ms.vss-release.folder-path-event-field",
+      "operator": "Under",
+      "value": "\\Conecta\\Portal\\Datos\\Shell"
+    },
+    {
+      "description": "Shell: falló la creación de un release",
+      "eventType": "ms.vss-release.release-not-created-event",
+      "field": "ms.vss-release.rcf-definition-name-event-field",
+      "operator": "Contains",
+      "value": "Angular_Conecta_Portal_Datos_Shell"
+    }
+  ]
+}

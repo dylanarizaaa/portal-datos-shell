@@ -1,0 +1,43 @@
+/* Archivos originales Próspero: pesos reales y sus variantes, sin síntesis de fuentes. */
+@font-face {
+  font-family: 'Prospero';
+  src: url('/fonts/prospero/Prospero-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Prospero';
+  src: url('/fonts/prospero/Prospero-RegularItalic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Prospero';
+  src: url('/fonts/prospero/Prospero-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Prospero';
+  src: url('/fonts/prospero/Prospero-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Prospero';
+  src: url('/fonts/prospero/Prospero-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Prospero';
+  src: url('/fonts/prospero/Prospero-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}

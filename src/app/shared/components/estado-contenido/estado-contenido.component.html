@@ -1,0 +1,38 @@
+<section
+  class="conecta-estado"
+  [class.conecta-estado--compacto]="compacto()"
+  role="status"
+  [attr.aria-label]="mostrarTitulo() ? null : tituloEfectivo()"
+>
+  <ng-content select="[ilustracionEstado]">
+    <span class="conecta-estado__ilustracion" aria-hidden="true">
+      <span class="conecta-estado__tarjeta">
+        <svg class="conecta-estado__icono" [lucideIcon]="iconoEfectivo()" />
+      </span>
+    </span>
+  </ng-content>
+  <div class="conecta-estado__texto">
+    @if (mostrarTitulo() && tituloPrincipal()) {
+      <h1 class="conecta-estado__titulo" tabindex="-1">{{ tituloEfectivo() }}</h1>
+    } @else if (mostrarTitulo()) {
+      <h2 class="conecta-estado__titulo">{{ tituloEfectivo() }}</h2>
+    }
+    @if (descripcionEfectiva().trim()) {
+      <p class="conecta-estado__descripcion">{{ descripcionEfectiva() }}</p>
+    }
+  </div>
+  @if (etiquetaAccion()?.trim(); as etiqueta) {
+    <div class="acciones">
+      <button
+        type="button"
+        class="conecta-accion conecta-estado__accion"
+        [class.conecta-accion--primaria]="varianteAccion() === variantesAccion.Primaria"
+        [class.conecta-accion--contorno]="varianteAccion() === variantesAccion.Contorno"
+        (click)="accionSolicitada.emit()"
+      >
+        {{ etiqueta }}
+      </button>
+      <ng-content select="[accion-secundaria]" />
+    </div>
+  }
+</section>

@@ -1,0 +1,43 @@
+@if (abierta()) {
+  <section id="panel-notificaciones" class="bandeja" role="region" aria-label="Notificaciones">
+    <header>
+      <h2>Notificaciones</h2>
+      @if (sinLeer()) {
+        <span class="conteo">{{ sinLeer() }} sin leer</span>
+      }
+    </header>
+    <div class="contenido">
+      @if (error(); as mensaje) {
+        <app-estado-contenido
+          [estado]="estados.Error"
+          [compacto]="true"
+          [mostrarTitulo]="false"
+          titulo="No pudimos cargar tus notificaciones"
+          [descripcion]="mensaje"
+          etiquetaAccion="Reintentar"
+          (accionSolicitada)="reintentarSolicitado.emit()"
+        />
+      } @else if (notificaciones().length > 0) {
+        <ul>
+          @for (item of notificaciones(); track item.clave) {
+            <li>
+              <app-item-notificacion
+                [notificacion]="item"
+                (seleccionar)="seleccionarNotificacion.emit($event)"
+              />
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-estado-contenido
+          [compacto]="true"
+          [mostrarTitulo]="false"
+          titulo="Sin notificaciones"
+          descripcion="Aquí aparecerán las novedades de tus aplicaciones."
+        >
+          <svg ilustracionEstado [lucideIcon]="iconos.bell" aria-hidden="true" />
+        </app-estado-contenido>
+      }
+    </div>
+  </section>
+}

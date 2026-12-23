@@ -1,0 +1,21 @@
+<section class="acceso" aria-label="Ingreso a DATOS">
+  @if (orquestador.estado() === estados.Error || orquestador.estado() === estados.NoDisponible) {
+    <div class="estado-acceso">
+      <app-estado-contenido
+        [estado]="estadoError"
+        titulo="No pudimos abrir el ingreso"
+        descripcion="La aplicación de acceso no está disponible. Puedes intentar nuevamente."
+        etiquetaAccion="Reintentar"
+        (accionSolicitada)="reintentar()"
+      />
+    </div>
+  }
+  <div
+    #anfitrion
+    class="anfitrion"
+    [class.anfitrion--preparando]="orquestador.estado() !== estados.Activo"
+    [attr.aria-hidden]="orquestador.estado() !== estados.Activo"
+    [attr.aria-busy]="orquestador.estado() === estados.Cargando"
+    [attr.inert]="orquestador.estado() !== estados.Activo ? '' : null"
+  ></div>
+</section>

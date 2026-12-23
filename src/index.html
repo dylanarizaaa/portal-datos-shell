@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es" data-caos-theme="dark" data-caos-viewport="auto">
+  <head>
+    <meta charset="utf-8" />
+    <title>DATOS · Inter Rapidísimo</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="brand/simbolo-inter-rapidisimo.svg" />
+  </head>
+  <body>
+    <div
+      id="fallo-arranque"
+      class="estado-arranque"
+      role="main"
+      hidden
+      tabindex="-1"
+      aria-labelledby="titulo-fallo-arranque"
+    >
+      <section class="conecta-estado" role="alert">
+        <span class="conecta-estado__ilustracion" aria-hidden="true">
+          <span class="conecta-estado__tarjeta">
+            <svg
+              class="conecta-estado__icono"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 8v4m0 4h.01M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z" />
+            </svg>
+          </span>
+        </span>
+        <div class="conecta-estado__texto">
+          <h1 id="titulo-fallo-arranque" class="conecta-estado__titulo">
+            No pudimos iniciar DATOS
+          </h1>
+          <p class="conecta-estado__descripcion">Recarga la página para intentar nuevamente.</p>
+        </div>
+        <button
+          id="recargar-portal"
+          class="conecta-estado__accion conecta-accion conecta-accion--primaria"
+          type="button"
+        >
+          Recargar
+        </button>
+      </section>
+    </div>
+    <app-root></app-root>
+  </body>
+</html>

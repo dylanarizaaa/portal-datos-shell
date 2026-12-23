@@ -1,0 +1,181 @@
+:host {
+  --conecta-modal-max-width: 29rem;
+  --conecta-modal-recorte: 4.5rem;
+  --conecta-modal-cierre: 2.75rem;
+  --conecta-modal-icon-size: 0.875rem;
+  --conecta-modal-status-size: 2.5rem;
+  --conecta-modal-trazo: 1.25;
+  --conecta-modal-margen: var(--caos-space-general-4xl);
+  --conecta-modal-backdrop: var(--caos-background-degrade-scan-100);
+}
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--conecta-z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--conecta-modal-margen);
+  background: var(--conecta-modal-backdrop);
+}
+
+.dialogo {
+  --conecta-modal-status-color: var(--caos-icon-semantic-information-firts);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--caos-space-general-2xl);
+  inline-size: min(100%, var(--conecta-modal-max-width));
+  max-block-size: calc(100dvh - 2 * var(--conecta-modal-margen));
+  padding-block: var(--caos-space-general-5xl) var(--caos-space-general-4xl);
+  color: var(--conecta-text-primary);
+  border-radius: var(--caos-radius-container-on-canva);
+  filter: drop-shadow(var(--conecta-shadow-overlay));
+}
+
+.dialogo--exito {
+  --conecta-modal-status-color: var(--caos-icon-semantic-success-firts);
+}
+
+.dialogo--error {
+  --conecta-modal-status-color: var(--caos-icon-semantic-error-firts);
+}
+
+.dialogo--confirmacion {
+  --conecta-modal-status-color: var(--caos-icon-semantic-alert-firts);
+}
+
+.superficie {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--conecta-surface-floating);
+  pointer-events: none;
+  mask-image: linear-gradient(#000 0 0), url('./modal-recorte.svg');
+  mask-size:
+    100% 100%,
+    var(--conecta-modal-recorte) var(--conecta-modal-recorte);
+  mask-position:
+    0 0,
+    top right;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+}
+
+.cabecera {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.contenido {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: auto;
+  padding-inline: var(--caos-space-general-4xl);
+  padding-block-end: var(--caos-space-general-lg);
+  text-align: center;
+}
+
+.acciones {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--caos-space-general-lg);
+  margin-block-start: var(--caos-space-general-2xl);
+}
+
+h2 {
+  flex: none;
+  overflow-wrap: anywhere;
+  margin: 0 0 var(--caos-space-general-lg);
+  font-size: var(--caos-typography-heading-size-lg);
+  line-height: var(--caos-typography-heading-line-height-lg);
+  font-weight: var(--conecta-font-weight-semibold);
+}
+
+p {
+  flex: none;
+  margin: 0;
+  color: var(--conecta-text-secondary);
+  font-size: var(--caos-typography-body-size-md);
+  line-height: var(--caos-typography-body-line-height-large-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+button {
+  cursor: pointer;
+}
+
+.cerrar {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--conecta-modal-cierre);
+  block-size: var(--conecta-modal-cierre);
+  padding: 0;
+  color: var(--conecta-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.cerrar::before {
+  content: '';
+  position: absolute;
+  inset: var(--caos-space-general-sm);
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--conecta-surface-floating);
+}
+
+.cerrar:hover::before {
+  background: var(--conecta-surface-menu-hover);
+}
+
+svg {
+  inline-size: var(--conecta-modal-icon-size);
+  block-size: var(--conecta-modal-icon-size);
+  stroke-width: var(--conecta-modal-trazo);
+}
+
+.estado {
+  inline-size: var(--conecta-modal-status-size);
+  block-size: var(--conecta-modal-status-size);
+  color: var(--conecta-modal-status-color);
+}
+
+.principal,
+.secundario {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding: var(--caos-space-general-lg) var(--caos-space-general-3xl);
+  border-width: var(--caos-border-general-md);
+  border-style: solid;
+  border-radius: var(--caos-radius-general-full);
+  font-weight: var(--conecta-font-weight-semibold);
+}
+
+@media (max-width: 767px) {
+  :host {
+    --conecta-modal-recorte: 4rem;
+    --conecta-modal-margen: var(--caos-space-general-2xl);
+  }
+  .dialogo {
+    padding-block-end: var(--caos-space-general-3xl);
+  }
+  .contenido {
+    padding-inline: var(--caos-space-general-3xl);
+  }
+}

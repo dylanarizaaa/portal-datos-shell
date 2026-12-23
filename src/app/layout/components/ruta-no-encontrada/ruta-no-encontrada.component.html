@@ -1,0 +1,13 @@
+<app-estado-contenido
+  [estado]="estado"
+  [titulo]="titulo"
+  [descripcion]="descripcion"
+  [etiquetaAccion]="etiquetaAccion"
+  (accionSolicitada)="navegar()"
+>
+  @if (accionSecundaria; as accion) {
+    <a accion-secundaria class="accion-secundaria" [routerLink]="accion.destino">{{
+      accion.etiqueta
+    }}</a>
+  }
+</app-estado-contenido>

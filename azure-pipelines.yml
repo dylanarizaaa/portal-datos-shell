@@ -1,0 +1,173 @@
+# Starter pipeline
+# Pipeline Angular + SonarCloud + Veracode
+# https://aka.ms/yaml
+
+trigger:
+  branches:
+    include:
+      - Desarrollo
+      - QA
+      - Produccion
+
+pool:
+  vmImage: "windows-latest"
+
+variables:
+  - name: BuildConfiguration
+    value: 'Release'
+  - group: Veracode
+  - group: Credentials-Sonar-Cloud
+  # - group: Credenciales_Generico
+  - name: BuildParameters.TestProjects
+    value: '*/[Tt]ests/*.csproj'
+  - ${{ if startsWith(variables['Build.SourceBranch'], 'refs/heads/De') }}:
+    - group: Angular_Conecta_Portal_Datos_Shell - Desarrollo
+  # - ${{ if startsWith(variables['Build.SourceBranch'], 'refs/heads/QA') }}:
+  #   - group: Angular_Conecta_Portal_Datos_Shell - QA
+  # - ${{ if startsWith(variables['Build.SourceBranch'], 'refs/heads/Pro') }}:
+  #   - group: Angular_Conecta_Portal_Datos_Shell - Produccion
+
+resources:
+  repositories:
+    - repository: DevOpsConfigRepo
+      type: git
+      name: servicios/DevOps-ConfiguracionesGenericas
+      ref: refs/heads/main
+      endpoint: DevOpsCrossProjectConnection
+
+stages:
+  - stage: __default
+    jobs:
+      - job: Angular_Conecta_Portal_Datos_Shell
+        steps:
+          - template: ScriptsGenericos/Validacion-De-Variables.yml@DevOpsConfigRepo
+            parameters:
+              project: "$(System.TeamProject)"
+              pat: "$(pat_azure_devops)"
+              organization: "interrapidisimo"
+              yamlFilePath: '$(Build.SourcesDirectory)/azure-pipelines.yml'
+
+          # Instala Node.js
+          - task: NodeTool@0
+            displayName: 'Instalar Node.js >= 22.18.0'
+            inputs:
+              versionSpec: '22.22.3'
+
+          # Autentica .npmrc si apunta a un feed privado de Azure Artifacts
+          - task: npmAuthenticate@0
+            displayName: 'Autenticar .npmrc'
+            inputs:
+              workingFile: '.npmrc'
+
+          # Instala dependencias para generar node_modules
+          - script: npm ci
+            displayName: 'Instalar dependencias (npm ci)'
+
+          # Crea el archivo de entorno dinámicamente basado en la rama
+          - template: DevOpsConfig/CrearEntornoAngular.yml@DevOpsConfigRepo
+            parameters:
+              devFile: 'src/environments/environment.development.ts'
+              qaFile: 'src/environments/environment.qa.ts'
+              prodFile: 'src/environments/environment.prod.ts'
+              envFile: 'src/ConfigDevOps/environment.ts'
+
+          # Reemplaza tokens de Environment
+          - template: DevOpsConfig/ReplaceTokensEnvironment.yml@DevOpsConfigRepo
+            parameters:
+              rootDirectory: '$(Build.SourcesDirectory)/src/environments'
+              targetFiles: '*.ts'
+              missingVarLog: 'error'
+              keepToken: false
+
+          # Expone temporalmente outputPath y fileReplacements de architect.esbuild en architect.build
+          - pwsh: |
+              Copy-Item -Path "angular.json" -Destination "angular.json.bak" -Force
+              $json = Get-Content -Path "angular.json" -Raw | ConvertFrom-Json
+
+              foreach ($projProp in $json.projects.PSObject.Properties) {
+                $arch = $projProp.Value.architect
+                if ($arch.esbuild -and $arch.build) {
+                  if (-not $arch.build.options) {
+                    $arch.build | Add-Member -NotePropertyName "options" -NotePropertyValue ([PSCustomObject]@{}) -Force
+                  }
+                  if ($arch.esbuild.options.outputPath -and -not $arch.build.options.outputPath) {
+                    $arch.build.options | Add-Member -NotePropertyName "outputPath" -NotePropertyValue $arch.esbuild.options.outputPath -Force
+                  }
+                  if ($arch.esbuild.configurations -and $arch.build.configurations) {
+                    foreach ($cfgProp in $arch.esbuild.configurations.PSObject.Properties) {
+                      $cfgName = $cfgProp.Name
+                      if ($cfgProp.Value.fileReplacements -and $arch.build.configurations.PSObject.Properties[$cfgName]) {
+                        $arch.build.configurations.$cfgName | Add-Member -NotePropertyName "fileReplacements" -NotePropertyValue $cfgProp.Value.fileReplacements -Force
+                      }
+                    }
+                  }
+                }
+              }
+
+              $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+              [System.IO.File]::WriteAllText(
+                (Join-Path (Get-Location) "angular.json"),
+                ($json | ConvertTo-Json -Depth 100),
+                $utf8NoBom
+              )
+            displayName: 'Preparar angular.json para ConsultarVariables (Native Federation)'
+
+          # Consulta Variables
+          - template: DevOpsConfig/ConsultarVariables.yml@DevOpsConfigRepo
+            parameters:
+              devFile: 'src/environments/environment.development.ts'
+              qaFile: 'src/environments/environment.qa.ts'
+              prodFile: 'src/environments/environment.prod.ts'
+
+          # Restaura el angular.json original antes de ejecutar ng build
+          - pwsh: |
+              if (Test-Path "angular.json.bak") {
+                Move-Item -Path "angular.json.bak" -Destination "angular.json" -Force
+              }
+            displayName: 'Restaurar angular.json original'
+            condition: always()
+
+          # Prepara SonarQube
+          - template: DevOpsConfig/SonarPrepareAngular.yml@DevOpsConfigRepo
+
+          # Hace el build
+          - template: DevOpsConfig/BuildAngular.yml@DevOpsConfigRepo
+
+          - template: DevOpsConfig/RunTestsAngular.yml@DevOpsConfigRepo
+            parameters:
+              continueOnError: true
+
+          # Ejecuta SonarQube
+          - template: DevOpsConfig/SonarQube-Analyze.yml@DevOpsConfigRepo
+
+          # Publica el resultado de SonarQube
+          - template: DevOpsConfig/SonarQube-Publish.yml@DevOpsConfigRepo
+
+          - template: DevOpsConfig/SonarQube-qualitygate.yml@DevOpsConfigRepo
+            parameters:
+              continueOnError: true
+
+          - template: DevOpsConfig/CopiarDist.yml@DevOpsConfigRepo
+
+          - template: DevOpsConfig/ComprimirConfigDevOps.yml@DevOpsConfigRepo
+            parameters:
+              rootFolderOrFile: '$(Build.SourcesDirectory)/dist'
+              archiveFile: '$(Build.BinariesDirectory)/$(Build.Repository.Name).zip'
+              displayName: 'Comprimir proyecto para Veracode'
+              includeRootFolder: false
+
+          - template: DevOpsConfig/PublishArtifact.yml@DevOpsConfigRepo
+
+          - template: DevOpsConfig/VeracodePipelineScan.yml@DevOpsConfigRepo
+
+          # Veracode (QA con Sandbox)
+          - template: DevOpsConfig/VeracodeAnalysis.yml@DevOpsConfigRepo
+            parameters:
+              displayName: 'Análisis Veracode QA (Sandbox)'
+              SandboxName: '$(Build.Repository.Name)_Sandbox'
+              condition: startsWith(variables['Build.SourceBranch'], 'refs/heads/QA')
+
+          - template: DevOpsConfig/VeracodeAnalysis.yml@DevOpsConfigRepo
+            parameters:
+              displayName: 'Análisis Veracode Prod'
+              condition: "startsWith(variables['Build.SourceBranchName'], 'Prod')"

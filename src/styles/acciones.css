@@ -1,0 +1,75 @@
+.conecta-retorno {
+  color: var(--caos-text-button-tertiary-default);
+  background: transparent;
+  text-decoration: none;
+}
+.conecta-retorno:is(:hover, :focus-visible) {
+  color: var(--caos-text-button-tertiary-hover);
+}
+.conecta-retorno:is(:hover, :focus-visible, :active) > span {
+  text-decoration: underline;
+  text-underline-offset: var(--caos-space-general-md);
+}
+.conecta-retorno:active {
+  color: var(--caos-text-button-tertiary-default);
+}
+.conecta-accion {
+  color: var(--accion-texto);
+  background: var(--accion-fondo);
+  border-color: var(--accion-borde);
+  transition:
+    color var(--conecta-motion-fast),
+    background-color var(--conecta-motion-fast),
+    border-color var(--conecta-motion-fast);
+}
+.conecta-accion--primaria {
+  --accion-texto: var(--caos-text-button-primary-default);
+  --accion-fondo: var(--caos-background-button-primary-default);
+  --accion-borde: var(--caos-border-button-primary-default);
+  --accion-texto-hover: var(--caos-text-button-primary-hover-focus-press);
+  --accion-fondo-hover: var(--caos-background-button-primary-hover);
+  --accion-borde-hover: var(--caos-border-button-primary-focus-press);
+  --accion-texto-activo: var(--caos-text-button-primary-hover-focus-press);
+  --accion-fondo-activo: var(--caos-background-button-primary-press);
+  --accion-borde-activo: var(--caos-border-button-primary-focus-press);
+  --accion-texto-inactivo: var(--caos-text-button-primary-inactive);
+  --accion-fondo-inactivo: var(--caos-background-button-primary-inactive);
+  --accion-borde-inactivo: var(--caos-border-button-primary-default);
+}
+.conecta-accion--contorno {
+  --accion-texto: var(--caos-text-button-secondary-high-default);
+  --accion-fondo: transparent;
+  --accion-borde: var(--caos-border-button-secondary-high-default);
+  --accion-texto-hover: var(--conecta-button-secondary-hover-text);
+  --accion-fondo-hover: var(--caos-background-button-secondary-high-hover);
+  --accion-borde-hover: var(--caos-border-button-secondary-high-hover);
+  --accion-texto-activo: var(--conecta-button-secondary-active-text);
+  --accion-fondo-activo: var(--caos-background-button-secondary-high-press);
+  --accion-borde-activo: var(--caos-border-button-secondary-high-press);
+  --accion-texto-inactivo: var(--caos-text-button-secondary-high-inactive);
+  --accion-fondo-inactivo: transparent;
+  --accion-borde-inactivo: var(--caos-border-button-secondary-high-inactive);
+}
+.conecta-accion:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--accion-texto-hover);
+  background: var(--accion-fondo-hover);
+  border-color: var(--accion-borde-hover);
+}
+.conecta-accion:not(:disabled):active {
+  color: var(--accion-texto-activo);
+  background: var(--accion-fondo-activo);
+  border-color: var(--accion-borde-activo);
+}
+.conecta-accion:disabled {
+  color: var(--accion-texto-inactivo);
+  background: var(--accion-fondo-inactivo);
+  border-color: var(--accion-borde-inactivo);
+  cursor: default;
+}
+@media (hover: none) {
+  .conecta-accion:not(:disabled):hover:not(:active):not(:focus-visible) {
+    color: var(--accion-texto);
+    background: var(--accion-fondo);
+    border-color: var(--accion-borde);
+  }
+}

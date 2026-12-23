@@ -1,0 +1,60 @@
+:host {
+  --conecta-carga-max-width: 19rem;
+  --conecta-carga-icon-size: var(--caos-dimention-icono-m);
+}
+
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--conecta-z-loading);
+  display: grid;
+  place-items: center;
+  padding: var(--caos-space-general-4xl);
+  background: var(--conecta-backdrop);
+}
+
+.dialogo {
+  display: grid;
+  justify-items: center;
+  gap: var(--caos-space-general-xl);
+  inline-size: min(100%, var(--conecta-carga-max-width));
+  max-block-size: calc(100dvh - var(--caos-space-general-6xl));
+  overflow: auto;
+  padding: var(--caos-space-general-3xl);
+  color: var(--conecta-text-primary);
+  background: var(--conecta-surface-card);
+  border: var(--caos-border-general-md) solid var(--conecta-border-default);
+  border-radius: var(--conecta-radius-panel);
+  box-shadow: var(--conecta-shadow-overlay);
+  text-align: center;
+}
+
+.dialogo:focus-visible {
+  outline: none;
+}
+
+.rueda {
+  inline-size: var(--conecta-carga-icon-size);
+  block-size: var(--conecta-carga-icon-size);
+  color: var(--conecta-accent);
+  stroke-width: var(--caos-border-general-lg);
+  animation: girar var(--conecta-spinner-duration) linear infinite;
+}
+
+p {
+  margin: 0;
+  font-size: var(--caos-typography-body-size-md);
+  line-height: var(--caos-typography-body-line-height-large-md);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rueda {
+    animation: none;
+  }
+}

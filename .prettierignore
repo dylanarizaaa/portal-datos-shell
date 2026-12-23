@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+public/fonts/
+public/brand/
+src/styles/tokens/caos.tokens.css
+src/styles/tipografia.css
+src/app/core/**/generated/

@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.pantalla-mf {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.anfitrion {
+  display: grid;
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.anfitrion--preparando {
+  visibility: hidden;
+}
+
+.estado-mf {
+  display: grid;
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}

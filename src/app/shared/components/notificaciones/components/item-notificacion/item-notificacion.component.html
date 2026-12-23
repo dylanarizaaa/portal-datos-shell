@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="item"
+  [class.item--leida]="notificacion().leida"
+  [attr.aria-label]="nombreAccesible()"
+  (click)="seleccionar.emit(notificacion().clave)"
+>
+  <span class="icono-nivel" aria-hidden="true"><svg [lucideIcon]="icono()" /></span>
+  <span class="titulo">{{ notificacion().notificacion.titulo }}</span>
+  @if (!notificacion().leida) {
+    <span class="punto" aria-hidden="true"></span>
+  }
+  <span class="texto">{{ notificacion().notificacion.texto }}</span>
+</button>

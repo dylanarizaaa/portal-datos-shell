@@ -1,0 +1,21 @@
+:host {
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 100svh;
+}
+
+.acceso {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.anfitrion,
+.estado-acceso {
+  display: grid;
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.anfitrion--preparando {
+  visibility: hidden;
+}
